@@ -46,38 +46,29 @@ const allowed = (p) => navFor().some(([, items]) => items.some(([id]) => id === 
 const route = () => { const p = location.hash.replace(/^#\//, '').split('?')[0] || home(); return allowed(p) ? p : home(); };
 const hashParams = () => new URLSearchParams(location.hash.split('?')[1] || '');
 
-// Two separate sign-ins. Management (owners and managers) and staff each refuse the other's accounts.
-function loginView(err, portal = localStorage.getItem('portal') || 'staff') {
-  const mg = portal === 'management';
-  root.innerHTML = `<div class="login ${mg ? 'mgmt' : ''}"><form class="card" data-login>
-    <div class="brand">${LOGO}<b>Adelante OS</b></div>
-    <div class="seg portal" role="tablist">${[['staff', i18n.L('Staff', 'Equipo')], ['management', i18n.L('Management', 'Dirección')]].map(([v, l]) => `<button type="button" role="tab" data-portal="${v}" class="${portal === v ? 'on' : ''}" aria-selected="${portal === v}">${l}</button>`).join('')}</div>
-    <h1>${mg ? i18n.L('Management sign-in', 'Acceso de dirección') : i18n.L('Staff sign-in', 'Acceso del equipo')}</h1>
-    <div class="small muted">${mg ? i18n.L('For owners and managers only: sales, finance, forecasts, approvals and your team.', 'Solo para propietarios y responsables: ventas, finanzas, previsiones, aprobaciones y tu equipo.') : i18n.L('Your day, your tasks and your agents. You see the tabs your manager has given you.', 'Tu día, tus tareas y tus agentes. Ves las pestañas que te ha dado tu responsable.')}</div>
-    ${err ? `<div class="error">${esc(err.message || err)}${err.portal ? ` <button type="button" class="btn line small" data-portal="${err.portal}">${err.portal === 'management' ? i18n.L('Go to management sign-in', 'Ir al acceso de dirección') : i18n.L('Go to staff sign-in', 'Ir al acceso del equipo')}</button>` : ''}</div>` : ''}
-    <label class="field">${i18n.t('email')}<input name="email" type="email" autocomplete="username" required></label>
-    <label class="field">${i18n.t('password')}<input name="password" type="password" autocomplete="current-password" required></label>
-    <button class="btn">${i18n.t('signIn')}</button>
-    <div class="row">${['en', 'es'].map((l) => `<button type="button" class="btn line small" data-lang="${l}">${l === 'en' ? 'English' : 'Español'}</button>`).join('')}</div>
-  </form></div>`;
-  root.querySelector('[data-login]').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const f = e.target;
-    try { await api('/api/auth/login', { method: 'POST', body: { email: f.email.value, password: f.password.value, portal } }); await boot(); }
-    catch (er) { loginView(er, portal); }
-  });
-  root.querySelectorAll('[data-portal]').forEach((b) => b.addEventListener('click', () => { localStorage.setItem('portal', b.dataset.portal); loginView(null, b.dataset.portal); }));
-  root.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => { i18n.set(b.dataset.lang); loginView(null, portal); }));
+const demoRoles = ['owner', 'manager', 'staff'];
+
+function updateDemoNotice() {
+  document.getElementById('demoNotice').textContent = i18n.L('Interactive demo · Fictional hotel data', 'Demo interactiva · Datos ficticios de un hotel');
+  document.getElementById('demoBack').href = i18n.lang === 'es' ? '../es/' : '../';
+}
+
+async function switchRole(role) {
+  if (!demoRoles.includes(role)) return;
+  sessionStorage.setItem('demoRole', role);
+  Object.keys(state).forEach((key) => delete state[key]);
+  history.replaceState(null, '', location.pathname + location.search);
+  await boot();
 }
 
 function shell(content, counts) {
   const nav = navFor().map(([head, items]) => `<div class="navhead">${i18n.t(head)}</div>${items.map(([id, key]) => `<a href="#/${id}" class="${current === id ? 'on' : ''}" ${current === id ? 'aria-current="page"' : ''}><span>${i18n.t(key)}</span>${counts[id] ? `<span class="badge">${counts[id]}</span>` : ''}</a>`).join('')}`).join('');
   return `<div class="shell"><aside class="side"><div class="brand">${LOGO}<div><b>Adelante OS</b><div class="tiny muted">${esc(me.business.name || '')}</div></div></div>
-    <nav class="nav" aria-label="Main">${nav}</nav>
+    <button type="button" class="btn line mobile-menu" data-menu aria-expanded="false" aria-controls="portalMenu">${i18n.L('Menu', 'Menú')} · ${i18n.t(current)}</button><div class="sideContent" id="portalMenu"><nav class="nav" aria-label="${i18n.L('Main', 'Principal')}">${nav}</nav>
     <div class="who"><div class="small"><b>${esc(me.user.name)}</b><div class="tiny muted">${esc([me.user.jobTitle, i18n.t(me.user.role)].filter((x, i, a) => x && a.indexOf(x) === i).join(' · '))}</div></div>
       <div class="seg">${['en', 'es'].map((l) => `<button data-lang="${l}" class="${i18n.lang === l ? 'on' : ''}">${l === 'en' ? 'English' : 'Español'}</button>`).join('')}</div>
       <div class="tiny"><span class="pill ${me.mode.live ? 'ok' : 'warn'}">${me.mode.live ? i18n.t('live') : i18n.t('demo')}</span> ${me.ai ? '' : `<span class="tiny muted">${i18n.L('Rules mode (no AI key)', 'Modo reglas (sin clave de IA)')}</span>`}</div>
-      <button class="btn line small" data-signout>${i18n.t('signOut')}</button></div></aside>
+      <label class="field">${i18n.L('Explore as', 'Explorar como')}<select data-demo-role>${demoRoles.map(r => `<option value="${r}" ${r === me.user.role ? 'selected' : ''}>${i18n.t(r)}</option>`).join('')}</select></label></div></div></aside>
     <main class="main" id="main"><div class="top"><form class="cmd" data-cmd><input name="q" placeholder="${i18n.t('cmd')}" autocomplete="off" aria-label="${i18n.t('cmd')}"><button type="button" class="btn ghost small" data-voice>${state.listening ? i18n.t('listening') : i18n.t('speak')}</button><button class="btn">${i18n.t('go')}</button></form></div>
     <div id="page">${content}</div></main></div>`;
 }
@@ -108,18 +99,20 @@ const ctx = {
 
 let live = null;
 async function render() {
-  current = route();
+  const target = route();
+  const changed = target !== current;
+  current = target;
   if (live && live.destroy) live.destroy();
   let page;
   try {
     page = await pages[current](ctx);
   } catch (e) {
-    if (e.status === 401) return loginView();
     page = { html: `<div class="error">${esc(e.message)}</div>` };
     if (e.status === 403 && me && me.user.role === 'staff') me = await api('/api/me').catch(() => me);
   }
   const c = await counts().catch(() => ({}));
-  const scrollY = window.scrollY;
+  if (route() !== target) return;
+  const scrollY = changed ? 0 : window.scrollY;
   root.innerHTML = shell(page.html, c);
   window.scrollTo(0, scrollY);
   applyBars(root);
@@ -154,8 +147,24 @@ function bind(page) {
     const btn = f.querySelector('button:not([type=button])'); if (btn) btn.disabled = true;
     try { await page.submits[f.dataset.submit](f, ctx); } catch (er) { toast(er.message); if (btn) btn.disabled = false; }
   }));
-  root.querySelectorAll('.side [data-lang]').forEach((b) => b.addEventListener('click', () => { i18n.set(b.dataset.lang); render(); }));
-  root.querySelector('[data-signout]').addEventListener('click', async () => { await api('/api/auth/logout', { method: 'POST', body: {} }); me = null; loginView(); });
+  root.querySelectorAll('.side [data-lang]').forEach((b) => b.addEventListener('click', () => { i18n.set(b.dataset.lang); updateDemoNotice(); render(); }));
+  root.querySelector('[data-demo-role]').addEventListener('change', (event) => switchRole(event.target.value));
+  const menu = root.querySelector('[data-menu]');
+  const side = root.querySelector('.side');
+  const toggleMenu = (open) => {
+    side.classList.toggle('menu-open', open);
+    menu.setAttribute('aria-expanded', String(open));
+  };
+  menu.addEventListener('click', () => toggleMenu(!side.classList.contains('menu-open')));
+  side.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && side.classList.contains('menu-open')) {
+      toggleMenu(false);
+      menu.focus();
+    }
+  });
+  side.querySelector('nav').addEventListener('click', (event) => {
+    if (event.target.closest('a')) toggleMenu(false);
+  });
   root.querySelector('[data-voice]').addEventListener('click', () => ctx.voice((txt) => { const i = root.querySelector('[data-cmd] input'); if (i) i.value = txt; }));
   root.querySelector('[data-cmd]').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -171,12 +180,16 @@ function bind(page) {
 }
 
 async function boot() {
-  try { me = await api('/api/me'); } catch { return loginView(); }
+  if (!demoRoles.includes(sessionStorage.getItem('demoRole'))) sessionStorage.setItem('demoRole', 'owner');
+  me = await api('/api/me');
   setAgents(await api('/api/agents').catch(() => []));
   if (!localStorage.getItem('lang')) i18n.set(me.user.lang || 'en');
   i18n.set(i18n.lang);
+  updateDemoNotice();
   await render();
 }
 
+const lang = new URLSearchParams(location.search).get('lang');
+if (['en', 'es'].includes(lang)) i18n.set(lang);
 window.addEventListener('hashchange', () => { if (me) render(); });
 boot();

@@ -216,3 +216,37 @@ td.bad, .r.bad { color: var(--bad); font-weight: 700; }
 
 .demoBar { position: sticky; top: 0; z-index: 20; background: #303F2E; color: #EEF3E6; font-size: 13px; padding: 8px 16px; text-align: center; }
 .demoBar a { color: #CADCB9; }
+
+.demoBar { position: static; }
+.demoLoading { margin: 2rem; text-align: center; }
+.sideContent { display: flex; flex-direction: column; gap: 14px; flex: 1; }
+.mobile-menu { display: none; }
+@media (max-width: 820px) {
+  .shell, .officeWrap { grid-template-columns: minmax(0, 1fr); }
+  .side { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 12px; border: 0; border-bottom: 1px solid var(--line); }
+  .sideContent { display: none; grid-column: 1 / -1; }
+  .menu-open .sideContent { display: flex; }
+  .mobile-menu { display: block; max-width: 45vw; }
+  .side .nav a, .field select, .seg button, .btn, .tabs3d a { min-height: 44px; }
+  .main { padding: 16px 12px 32px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .kpi { min-width: 0; overflow-wrap: anywhere; }
+  .card { padding: 16px; overflow-wrap: anywhere; }
+  .msg, .item, .field, .card input, .card select, .card textarea { max-width: 100%; }
+  .grid2, .addons { grid-template-columns: minmax(0, 1fr); }
+  .item { flex-wrap: wrap; }
+  .item > .body { flex-basis: 68%; }
+  .item > .row { flex-basis: 100%; }
+  .officePanel { position: static; }
+  .scene3d, #office { display: block; height: clamp(265px, 78vw, 440px); }
+  .toast { left: 12px; right: 12px; bottom: 12px; margin: auto; }
+}
+@media (max-width: 345px) {
+  .kpis { grid-template-columns: minmax(0, 1fr); }
+}
+.request-review { margin-top: 4px; }
+.request-review summary { cursor: pointer; color: var(--green); font-weight: 600; padding: 6px 0; }
+.request-review p { margin: 0 0 8px; }
+@media (max-width: 820px) {
+  .request-review summary { min-height: 44px; padding: 10px 0; }
+}

@@ -17,12 +17,33 @@ const JOB = {
 };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+function scenePicker(panel, title, choices) {
+  let field = panel.parentNode.querySelector('.scene-picker');
+  if (!field) {
+    field = document.createElement('label');
+    field.className = 'scene-picker';
+    panel.before(field);
+  }
+  const select = document.createElement('select');
+  select.add(new Option('Overview', ''));
+  choices.forEach(({ value, text }) => select.add(new Option(text, value)));
+  field.replaceChildren(title, select);
+  return select;
+}
+
 function officeView(canvas, panel) {
   const tip = (a) => `<b>${a.name} · ${a.title}</b><span>${JOB[a.id] || ''}</span><span>${Math.round((a.minutesToday || 0) / 6) / 10} h of work handled today. Anything that leaves the business waits for a person to approve it.</span>`;
-  return mountOffice(canvas, DATA.office, { reducedMotion: reduced, onSelect: (h) => {
+  const desks = DATA.office.agents.map((a) => ({ value: a.id, text: label(a.id, a.name) }));
+  const select = scenePicker(panel, 'Choose a desk', desks);
+  const show = (h) => {
     const a = h && h.type === 'agent' && DATA.office.agents.find((x) => x.id === h.id);
-    panel.innerHTML = a ? tip(a) : defaultPanel.office;
-  } });
+    const system = h?.type === 'system' && DATA.office.systems.find((s) => s.id === h.id);
+    select.value = a?.id || '';
+    panel.innerHTML = a ? tip(a) : system ? `<b>${system.name}</b><span>Sample connection status: ${system.status}</span>` : defaultPanel.office;
+  };
+  const view = mountOffice(canvas, DATA.office, { reducedMotion: reduced, onSelect: show });
+  select.onchange = () => { view.select(select.value); show({ type: 'agent', id: select.value }); };
+  return view;
 }
 
 function systemsView(canvas, panel) {
@@ -128,11 +149,17 @@ function savingsView(canvas, panel) {
     let body = defaultPanel.savings;
     if (id && id.startsWith('agent:')) {
       const a = agents.find((x) => x.id === id.slice(6)), mx = Math.max(1, ...a.cells.map((c) => c.eur));
-      body = `<b>${label(a.id, a.name)}</b><span>${fig(a.tot)} in 6 weeks</span>${bars(a.cells.map((c, j) => [`w/c ${wl(d.weeks[j])}`, `${eur(c.eur)} · ${c.hours.toFixed(1)} h`, (c.eur / mx) * 100]))}`;
+      body = `<b>${label(a.id, a.name)}</b><span>${fig(a.tot)} across ${weeks.length} active weeks</span>${bars(weeks.map(({ w, j }) => [`w/c ${wl(w)}`, `${eur(a.cells[j].eur)} · ${a.cells[j].hours.toFixed(1)} h`, (a.cells[j].eur / mx) * 100]))}`;
     } else if (id && id.startsWith('week:')) {
       const j = Number(id.slice(5)), w = weeks.find((x) => x.j === j), top = d.agents.map((a, i) => ({ a, c: d.cells[i][j] })).sort((x, y) => y.c.eur - x.c.eur).slice(0, 5), mx = Math.max(1, top[0].c.eur);
       body = `<b>Week of ${wl(w.w)}: ${fig(w.tot)}</b><span>Top 5 agents that week</span>${bars(top.map((x) => [label(x.a.id, x.a.name), eur(x.c.eur), (x.c.eur / mx) * 100]))}`;
     }
+    const choices = by === 'agents'
+      ? agents.map((a) => ({ value: 'agent:' + a.id, text: label(a.id, a.name) }))
+      : weeks.map((w) => ({ value: 'week:' + w.j, text: 'Week of ' + wl(w.w) }));
+    const select = scenePicker(panel, by === 'agents' ? 'Choose an agent' : 'Choose a week', choices);
+    select.value = id || '';
+    select.onchange = () => { view.select(select.value); show(select.value); panel.parentNode.querySelector('.scene-picker select').focus(); };
     panel.innerHTML = toggle() + body;
     panel.querySelectorAll('[data-by]').forEach((b) => b.addEventListener('click', () => { if (by === b.dataset.by) return; by = b.dataset.by; const old = canvas; canvas = old.cloneNode(false); old.replaceWith(canvas); view.destroy(); view = mount(); outer.view = view; show(null); }));
   };
@@ -151,7 +178,7 @@ const defaultPanel = {
   office: '<b>The office, live</b><span>Each room is a job area. Each desk is an agent with a job title. Packets are hand-offs between them.</span><span>Your staff manage the agents in their area and approve their work; only exceptions reach management.</span><span>Tap a desk to see what that agent is doing.</span>',
   brain: `<b>The company brain: ${DATA.brain.stats.notes} notes, ${DATA.brain.stats.links} links</b><span>Your prices, policies, clients and suppliers as one library. Each island is a shelf, each book a note, and the lines are links between them, like Obsidian.</span><span>Agents round the edge read from the shelves they use. Tap a book to see what it connects to.</span>`,
   systems: '<b>Your tools, connected</b><span>Your existing systems sit on the outside: email, WhatsApp, calendar, CRM, accounting, payments, your booking system, hotel PMS and ERP. Agents sit in the middle, with the company brain and audit trail at the centre.</span><span>Blue packets are finance data: read-only.</span>',
-  savings: `<b>${Math.round(tot.h)} hours saved, worth ${eur(tot.e)}, in ${liveWeeks} weeks</b><span>That is about ${Math.round(tot.h / liveWeeks)} hours and ${eur(tot.e / liveWeeks)} a week, ${(tot.h / 40).toFixed(1)} full-time working weeks in total.</span><span>One tower per agent: the 7 saving most at the back. Height is the value; each tower shows its euros and hours. Tap a tower for its week-by-week figures.</span><span>Fictional demo data from a modelled hospitality business.</span>`
+  savings: `<b>${Math.round(tot.h)} modelled hours, worth ${eur(tot.e)}, across ${liveWeeks} active weeks</b><span>That is about ${Math.round(tot.h / liveWeeks)} hours and ${eur(tot.e / liveWeeks)} a week, ${(tot.h / 40).toFixed(1)} full-time working weeks in total.</span><span>Each tower represents one agent. Taller towers represent more staff time in euros. Tap a tower or choose an agent to see the weekly breakdown.</span><span>Fictional demo data from a modelled hospitality business.</span>`
 };
 const VIEWS = { office: officeView, brain: brainView, systems: systemsView, savings: savingsView };
 
@@ -164,6 +191,7 @@ export function init(root) {
     // A fresh canvas each time, so the previous view's listeners go with the old one.
     const old = root.querySelector('canvas'), canvas = old.cloneNode(false); old.replaceWith(canvas);
     root.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === name)));
+    panel.parentNode.querySelector('.scene-picker')?.remove();
     panel.innerHTML = defaultPanel[name];
     view = VIEWS[name](canvas, panel);
   };

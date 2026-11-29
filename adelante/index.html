@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Instrument+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="home.css?v=20261126">
+<link rel="stylesheet" href="home.css?v=20261129">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"Adelante by VYRE","url":"https://www.vyrehq.com/adelante/","areaServed":"Costa del Sol, Spain","email":"dean@vyrehq.com","telephone":"+34711018011","founder":{"@type":"Person","name":"Dean Farley"},"sameAs":["https://www.instagram.com/adelantebyvyremarbella/","https://www.linkedin.com/company/vyrehq/"]}</script>
 </head>
 <body>
@@ -34,7 +34,7 @@
   </a>
   <div class="navlinks">
     <a href="#see-it">See it in 3D</a><a href="#industries">Industries</a>
-    <a class="btn line navstories" href="customer-stories.html">See what our customers say</a>
+    <a class="btn line navstories" href="customer-stories.html">Customer installations</a>
     <select id="industry-select" class="indsel" aria-label="Choose your industry"><option value="" selected disabled>Your industry</option></select>
     <a class="lang" href="es/" lang="es">ES</a>
     <a class="btn primary" href="#overview">Free business overview</a>
@@ -42,7 +42,7 @@
 </div></nav>
 
 <header class="hero">
-  <figure class="coast w"><img src="images/marbella-coast-banner.svg" srcset="images/marbella-coast-banner-mobile.svg 840w, images/marbella-coast-banner.svg 1672w" sizes="(max-width: 1160px) calc(100vw - 44px), 1120px" alt="Illustration of the Marbella coastline" width="1672" height="260"></figure>
+  <figure class="coast w"><picture><source media="(max-width: 700px)" srcset="images/coast-mobile.webp"><img src="images/coast.webp" width="1280" height="400" fetchpriority="high" alt="Illustration of the Marbella coastline"></picture></figure>
   <div class="w grid">
   <div>
     <p class="eyebrow">AI business operating system · Costa del Sol</p>
@@ -50,8 +50,8 @@
     <p class="lead">Adelante gives your business AI employees that answer enquiries, clear the admin and catch overcharges, day and night. Your people approve anything that matters. You get the time, the savings and the revenue back.</p>
     <div class="actions">
       <a class="btn primary" href="#overview">Book your free business overview</a>
-      <a class="btn line" href="#see-it">Walk around the office</a>
-      <a class="btn line" href="#customers">See what our customers say</a>
+      <a class="btn line" href="demo/">Try the portal demo</a>
+      <a class="btn line" href="#costs">See pricing</a>
     </div>
     <div class="proof">
       <div><b>24/7</b>Enquiries answered at 22:40, not 10:15 the next day</div>
@@ -85,15 +85,16 @@
     <div class="side">
       <div data-panel aria-live="polite"></div>
       <div class="ctl" aria-label="View controls"><button data-ctl="rot:-1" aria-label="Turn left">⟲</button><button data-ctl="zoom:1.2" aria-label="Zoom in">+</button><button data-ctl="zoom:0.83" aria-label="Zoom out">−</button><button data-ctl="rot:1" aria-label="Turn right">⟳</button><button data-ctl="reset:0" aria-label="Reset view">Reset</button></div>
-      <a class="btn primary" href="demo/" data-demo>Open the full demo portal</a>
+      <a class="btn primary" href="demo/">Open the full demo portal</a>
       <a class="btn line" href="#overview" style="color:#CADCB9">Get this for my business</a>
     </div>
   </div>
 </div></section>
 
 <section id="customers" class="custs"><div class="w">
-  <p class="eyebrow">What our customers say</p>
-  <h2>Live customers on the Costa del Sol, and what Adelante does for them.</h2>
+  <p class="eyebrow">Installations and demos</p>
+  <h2>How local businesses use Adelante.</h2>
+  <p>Sammy’s and The Sanctum Space describe real installations. The figures below come from fictional scenarios. Measured customer results have yet to be published.</p>
   <article class="feat">
     <div class="feat-img"><img src="images/os/office.jpg" alt="The Adelante 3D office for the Hotel Mirador del Sol demo" loading="lazy"><em class="badge">Full demo, fictional data</em></div>
     <div class="feat-tx">
@@ -103,14 +104,14 @@
       <div class="feat-g">
         <div><b>The agents set up</b>14 AI employees across sales, bookings, customer service, finance, operations, HR and tech support, each reporting to a member of staff.</div>
         <div><b>The use case</b>WhatsApp and email answered day and night, group quotes drafted, bookings confirmed, card fees and supplier invoices checked, and a morning brief for the owner.</div>
-        <div><b>Time and money saved</b><span class="big">593 h · €8,838</span>in 5 weeks: about 119 hours and €1,770 a week, roughly 3 full-time roles’ worth of routine work.</div>
+        <div><b>Modelled time value</b><span class="big">593 h · €8,838</span>over five active weeks. That averages 119 hours and €1,768 of modelled staff time a week.</div>
       </div>
       <ul class="usp">
         <li><b>Efficiency:</b> routine work done instantly, every time, with your staff approving.</li>
         <li><b>No extra hires for peaks:</b> busy weeks are covered without overtime, temporary staff or more salary and Seguridad Social.</li>
         <li><b>More time for guests:</b> your team spends less time on screens and more time with customers.</li>
       </ul>
-      <div class="actions"><a class="btn dark" href="demo/" data-demo>Open the demo</a><a class="btn line" href="#see-it" style="color:var(--green)">See it in 3D</a></div>
+      <div class="actions"><a class="btn dark" href="demo/">Open the demo</a><a class="btn line" href="#see-it" style="color:var(--green)">See it in 3D</a></div>
     </div>
   </article>
   <div class="stories">
@@ -127,7 +128,7 @@
       <dl><dt>The problem</dt><dd>Buyers ask after hours about listings and viewings, and agents start Monday chasing the details.</dd><dt>What Adelante does</dt><dd>Answers from verified listing details and hands the agent a complete viewing brief with the buyer’s needs and the next appointment.</dd></dl>
       <span class="more">Watch the 40-second film →</span></div></a>
   </div>
-  <div class="actions" style="margin-top:22px"><a class="btn dark" href="customer-stories.html">See what our customers say</a><a class="btn line" href="#overview" style="color:var(--green)">Get the same for my business</a></div>
+  <div class="actions" style="margin-top:22px"><a class="btn dark" href="customer-stories.html">Customer installations</a><a class="btn line" href="#overview" style="color:var(--green)">Get the same for my business</a></div>
 </div></section>
 
 <section id="problem"><div class="w">
@@ -147,13 +148,13 @@
   <h2>Pick your business. See what it would do for you.</h2>
   <p class="lead muted">Each industry page shows the enquiries, bookings and admin Adelante takes on for businesses like yours.</p>
   <div class="inds">
-    <a href="restaurants.html"><img src="images/02-chiringuito-beach-bar.jpg" alt="Beach bar on the Costa del Sol" loading="lazy"><b>Bars, restaurants and chiringuitos</b><span>Bookings, WhatsApp, reviews</span></a>
-    <a href="hotels.html"><img src="images/01-general-costa-del-sol.jpg" alt="Costa del Sol coastline" loading="lazy"><b>Hotels and holiday rentals</b><span>Guests, upsells, housekeeping</span></a>
-    <a href="hospitality.html"><img src="images/03-hospitality-group.jpg" alt="Hospitality group venue" loading="lazy"><b>Hospitality groups</b><span>3 to 8 venues, one view</span></a>
-    <a href="real-estate.html"><img src="images/04-real-estate-agency.jpg" alt="Real estate agency in Marbella" loading="lazy"><b>Real estate</b><span>Buyer enquiries to viewings</span></a>
-    <a href="salons.html"><img src="images/05-barbershop.jpg" alt="Barbershop interior" loading="lazy"><b>Salons, barbers and clinics</b><span>Appointments and no-shows</span></a>
-    <a href="local-services.html"><img src="images/06-local-services.jpg" alt="Local service van" loading="lazy"><b>Local services</b><span>Quotes, jobs and follow-up</span></a>
-    <a href="b2b-sales.html"><img src="images/07-b2b-sales-office.jpg" alt="Sales office" loading="lazy"><b>B2B sales and office teams</b><span>Pipeline and calling</span></a>
+    <a href="restaurants.html"><img src="images/02-chiringuito-beach-bar.webp" srcset="images/02-chiringuito-beach-bar-small.webp 520w, images/02-chiringuito-beach-bar.webp 960w" sizes="(max-width: 650px) 94vw, 560px" width="960" height="720" alt="Beach bar on the Costa del Sol" loading="lazy"><b>Bars, restaurants and chiringuitos</b><span>Bookings, WhatsApp, reviews</span></a>
+    <a href="hotels.html"><img src="images/01-general-costa-del-sol.webp" srcset="images/01-general-costa-del-sol-small.webp 520w, images/01-general-costa-del-sol.webp 960w" sizes="(max-width: 650px) 94vw, 560px" width="960" height="720" alt="Costa del Sol coastline" loading="lazy"><b>Hotels and holiday rentals</b><span>Guests, upsells, housekeeping</span></a>
+    <a href="hospitality.html"><img src="images/03-hospitality-group.webp" srcset="images/03-hospitality-group-small.webp 520w, images/03-hospitality-group.webp 960w" sizes="(max-width: 650px) 94vw, 560px" width="960" height="720" alt="Hospitality group venue" loading="lazy"><b>Hospitality groups</b><span>3 to 8 venues, one view</span></a>
+    <a href="real-estate.html"><img src="images/04-real-estate-agency.webp" srcset="images/04-real-estate-agency-small.webp 520w, images/04-real-estate-agency.webp 960w" sizes="(max-width: 650px) 94vw, 560px" width="960" height="720" alt="Real estate agency in Marbella" loading="lazy"><b>Real estate</b><span>Buyer enquiries to viewings</span></a>
+    <a href="salons.html"><img src="images/05-barbershop.webp" srcset="images/05-barbershop-small.webp 520w, images/05-barbershop.webp 960w" sizes="(max-width: 650px) 94vw, 560px" width="960" height="720" alt="Barbershop interior" loading="lazy"><b>Salons, barbers and clinics</b><span>Appointments and no-shows</span></a>
+    <a href="local-services.html"><img src="images/06-local-services.webp" srcset="images/06-local-services-small.webp 520w, images/06-local-services.webp 960w" sizes="(max-width: 650px) 94vw, 560px" width="960" height="720" alt="Local service van" loading="lazy"><b>Local services</b><span>Quotes, jobs and follow-up</span></a>
+    <a href="b2b-sales.html"><img src="images/07-b2b-sales-office.webp" srcset="images/07-b2b-sales-office-small.webp 520w, images/07-b2b-sales-office.webp 960w" sizes="(max-width: 650px) 94vw, 560px" width="960" height="720" alt="Sales office" loading="lazy"><b>B2B sales and office teams</b><span>Pipeline and calling</span></a>
   </div>
   <p class="tiny muted" style="margin-top:12px">Also for social media and content agencies: <a href="social-media.html">see how</a> or <a href="industries.html">all industries</a>.</p>
 </div></section>
@@ -198,15 +199,23 @@
     <div class="out"><div class="k">Speed</div><h3>One system, not seven</h3><p>Your tools connected, so nobody copies details from one screen to another.</p></div>
     <div class="out"><div class="k">Control</div><h3>You see everything</h3><p>Sales, finance, stock and forecasts in one owner view. Staff see only their own tabs.</p></div>
   </div>
-  <div class="shots">
-    <figure><img src="images/os/today.jpg" alt="Owner's Today screen with approvals and the morning brief" loading="lazy"><figcaption><b>Your morning, in one screen.</b> Approvals, the brief and what each agent did overnight.</figcaption></figure>
-    <figure><img src="images/os/payments.jpg" alt="Payments check comparing card fees with the agreed contract" loading="lazy"><figcaption><b>Fees against your contract.</b> Online and terminal payments checked line by line.</figcaption></figure>
-    <figure><img src="images/os/org.jpg" alt="Ask the team page showing agents in an org chart with job titles" loading="lazy"><figcaption><b>Ask your team anything.</b> Each agent confirms, gives a time, then reports back.</figcaption></figure>
+  <div class="portal-links">
+    <a href="demo/#/today"><strong>Today</strong><span>Read the morning brief and review the work waiting for you.</span></a>
+    <a href="demo/#/finance"><strong>Finance</strong><span>Inspect the sample transactions and compare payment fees.</span></a>
+    <a href="demo/#/ask"><strong>Ask the team</strong><span>Choose an agent and try a sample question.</span></a>
   </div>
-  <p class="tiny muted" style="margin-top:12px">Screens from the Adelante portal with fictional demo data.</p>
+  <p class="tiny muted">Explore each screen in the same portal. All records belong to the fictional Hotel Mirador del Sol.</p>
 </div></section>
 
 
+
+<section id="costs" class="quiet"><div class="w">
+  <p class="eyebrow">Pricing · small businesses with up to nine staff</p>
+  <h2>What does Adelante cost?</h2>
+  <p class="lead">A free initial review. Full portal installation starts at <strong>€4,985</strong>. Managed service starts at <strong>€750 in month one</strong> and <strong>€999 a month from month two</strong>.</p>
+  <p>The ongoing minimum includes €750 for the agents and €249 for oversight and maintenance. We quote the setup and recurring fees in writing for your chosen services. Prices exclude VAT, AI usage and third-party subscriptions.</p>
+  <div class="actions"><a class="btn dark" href="#overview">Request a quote</a><a href="demo/#/modules">Explore the demo pricing</a></div>
+</div></section>
 
 <section id="how" class="quiet"><div class="w">
   <p class="eyebrow">How it works</p>
@@ -232,8 +241,8 @@
     <img src="../dean-farley.jpg" alt="Dean Farley" width="120" height="120" loading="lazy">
     <div>
       <h3>Talk to Dean, not a sales team.</h3>
-      <p class="muted">I'm Dean Farley, founder of VYRE and Adelante, based in Marbella. I've spent 20+ years in commercial roles, 12+ of them in global payments, finding where businesses lose revenue and fixing it. Adelante is how I do that for local businesses on the Costa del Sol.</p>
-      <div class="actions"><a class="btn dark" href="#overview">Book a free overview with Dean</a><a class="btn line" href="customer-stories.html">See what our customers say</a></div>
+      <p class="muted">I'm Dean Farley, founder of VYRE and Adelante, based in Marbella. I've spent 15+ years in commercial roles, 12+ of them in global payments, finding where businesses lose revenue and fixing it. Adelante is how I do that for local businesses on the Costa del Sol.</p>
+      <div class="actions"><a class="btn dark" href="#overview">Book a free overview with Dean</a><a class="btn line" href="customer-stories.html">Customer installations</a></div>
     </div>
   </div>
 </div></section>
@@ -284,32 +293,14 @@
   <div><a href="https://www.instagram.com/adelantebyvyremarbella/" target="_blank" rel="noopener">Instagram</a><a href="https://www.linkedin.com/company/vyrehq/" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:dean@vyrehq.com">dean@vyrehq.com</a><a href="/privacy.html">Privacy</a><a href="updates.html">Updates</a></div>
 </div></footer>
 
-<a class="btn primary sticky-cta" href="#overview">Free business overview</a>
 
-<dialog id="demo-access" aria-labelledby="da-h">
-  <form id="demoform" method="dialog" novalidate>
-    <button class="x" type="button" data-close aria-label="Close">×</button>
-    <p class="eyebrow">Live demo access</p>
-    <h3 id="da-h">Open the full Adelante portal</h3>
-    <p class="note" style="font-size:15px">Tell us who you are and the demo opens straight away. Dean may follow up personally to show you how it would work for your business.</p>
-    <label>Your name<input name="name" autocomplete="name" required></label>
-    <label>Company or business name<input name="business" autocomplete="organization" required></label>
-    <div class="two">
-      <label>Email<input name="email" type="email" autocomplete="email" required></label>
-      <label>Contact number<input name="phone" type="tel" autocomplete="tel" required placeholder="+34 ..."></label>
-    </div>
-    <label class="consent"><input type="checkbox" name="consent" required><span>I agree that Adelante by VYRE can contact me about the demo. See <a href="/privacy.html" target="_blank" rel="noopener">privacy and data</a>.</span></label>
-    <button class="btn dark" type="submit">Open the demo</button>
-    <div class="formmsg" role="status" aria-live="polite"></div>
-  </form>
-</dialog>
 
 <script>
 // Where form details are sent. Set to the Formspree form URL now (https://formspree.io/f/...), and later to
 // your own Adelante OS: https://<your-adelante-host>/public/lead. Empty means nothing is sent anywhere.
 window.ADELANTE_LEAD_ENDPOINT = '';
 </script>
-<script type="module" src="3d/site.js?v=20261126"></script>
+<script type="module" src="3d/site.js?v=20261129"></script>
 <script>
 (function () {
   var f = document.getElementById('enquiry'), msg = f.querySelector('.formmsg'), via = 'email';
@@ -328,36 +319,7 @@ window.ADELANTE_LEAD_ENDPOINT = '';
 })();
 </script>
 <script>
-// Demo access gate. Every field is required. LEAD_ENDPOINT, when set, receives the details as JSON
-// (for example a form service or a small serverless function); without it, the details are kept for the
-// visitor's own session and a copy is offered to send to Dean by email.
-(function () {
-  var LEAD_ENDPOINT = window.ADELANTE_LEAD_ENDPOINT || '';
-  var dlg = document.getElementById('demo-access'), f = document.getElementById('demoform'), msg = f.querySelector('.formmsg');
-  var has = function () { try { return !!localStorage.getItem('adelante_demo_access'); } catch (e) { return false; } };
-  var open = function () { location.href = 'demo/'; };
-  var ask = function () { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); f.querySelector('[name=name]').focus(); };
-  document.querySelectorAll('[data-demo]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); has() ? open() : ask(); }); });
-  f.querySelector('[data-close]').addEventListener('click', function () { dlg.close(); });
-  if (/[?&]demo=1/.test(location.search) || location.hash === '#demo-access') setTimeout(ask, 300);
-  f.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var d = new FormData(f), v = function (k) { return String(d.get(k) || '').trim(); };
-    var bad = null;
-    if (!v('name')) bad = ['name', 'Please add your name.'];
-    else if (!v('business')) bad = ['business', 'Please add your company or business name.'];
-    else if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v('email'))) bad = ['email', 'Please add a valid email address.'];
-    else if (v('phone').replace(/\D/g, '').length < 7) bad = ['phone', 'Please add a contact number we can reach you on.'];
-    else if (!d.get('consent')) bad = ['consent', 'Please tick the box so we can contact you.'];
-    if (bad) { msg.textContent = bad[1]; f.querySelector('[name=' + bad[0] + ']').focus(); return; }
-    var lead = { name: v('name'), business: v('business'), email: v('email'), phone: v('phone'), consent: true, source: 'Demo access', _subject: 'Adelante demo access: ' + v('business') };
-    try { localStorage.setItem('adelante_demo_access', JSON.stringify(lead)); } catch (e2) {}
-    msg.textContent = 'Thank you. Opening the demo...';
-    var go = function () { setTimeout(open, 400); };
-    if (LEAD_ENDPOINT) fetch(LEAD_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(lead), keepalive: true }).catch(function () {}).then(go);
-    else go();
-  });
-})();
+if (location.hash === '#demo-access' || new URLSearchParams(location.search).get('demo') === '1') location.replace('demo/');
 </script>
 <script>
 (function () {

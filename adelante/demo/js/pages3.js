@@ -336,11 +336,23 @@ export const pages3 = {
     let view = null, timer = null;
     return {
       html: `${views3d('systems')}<div class="split"><div><div class="eyebrow">${L('Infrastructure', 'Infraestructura')}</div><h1>${d.systems.filter((s) => s.status === 'connected').length} ${L('systems connected to', 'sistemas conectados a')} ${d.agents.filter((a) => a.enabled).length} ${L('agents', 'agentes')}</h1></div>${ctrl3d()}</div>
-        <div class="officeWrap"><canvas id="scene" class="scene3d" tabindex="0" aria-label="${L('3D map of systems, agents and connections', 'Mapa 3D de sistemas, agentes y conexiones')}"></canvas><aside class="card officePanel" id="scenePanel">${panelFor(st.sysSel)}</aside></div>
+        <div class="officeWrap"><canvas id="scene" class="scene3d" tabindex="0" aria-label="${L('3D map of systems, agents and connections', 'Mapa 3D de sistemas, agentes y conexiones')}"></canvas><aside class="card officePanel" id="scenePanel"><label class="field">${L('Inspect a system or agent', 'Explorar un sistema o agente')}<select data-system-picker><option value="">${L('Overview', 'Vista general')}</option>${build().items.map(item => `<option value="${esc(item.id)}">${esc(item.label)}</option>`).join('')}</select></label><div class="list" data-system-info aria-live="polite">${panelFor(st.sysSel)}</div></aside></div>
         <div class="tiny muted">${L('Bar height = how busy each agent was in the last 24 hours. Refreshed every 30 seconds.', 'Altura = actividad de cada agente en las últimas 24 horas. Se actualiza cada 30 segundos.')}</div>`,
       after: (root) => {
-        view = mountScene(root.querySelector('#scene'), build, { span: 52, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches, onSelect: (h) => { st.sysSel = h ? h.id : null; root.querySelector('#scenePanel').innerHTML = panelFor(st.sysSel); } });
+        const picker = root.querySelector('[data-system-picker]');
+        const show = id => {
+          st.sysSel = id;
+          picker.value = id || '';
+          root.querySelector('[data-system-info]').innerHTML = panelFor(id);
+        };
+        view = mountScene(root.querySelector('#scene'), build, { span: 52, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+          onSelect: hit => show(hit?.id || null) });
+        picker.value = st.sysSel || '';
         if (st.sysSel) view.select(st.sysSel);
+        picker.addEventListener('change', () => {
+          show(picker.value || null);
+          view.select(st.sysSel);
+        });
         timer = setInterval(async () => { try { Object.assign(d, await api('/api/infrastructure')); view.update(); } catch {} }, 30000);
       },
       destroy: () => { clearInterval(timer); if (view) view.destroy(); },
@@ -528,21 +540,33 @@ export const pages3 = {
       const [type, key] = id.split(':');
       if (type === 'agent') {
         const a = agents.find((x) => x.id === key), mx = Math.max(1, ...a.cells.map((c) => c.eur));
-        return `<h3>${esc(agentLabel(a.id))}</h3><div class="small"><b>${fig(a.tot)}</b> ${L('in 6 weeks', 'en 6 semanas')}</div><div class="list small">${a.cells.map((c, j) => `<div><div class="split"><span>${L('w/c', 'sem.')} ${wl(d.weeks[j])}</span><b>${eur(c.eur)} · ${dec(c.hours, 1)} h</b></div><div class="bar"><i data-w="${(c.eur / mx) * 100}"></i></div></div>`).join('')}</div>`;
+        return `<h3>${esc(agentLabel(a.id))}</h3><div class="small"><b>${fig(a.tot)}</b> ${L(`over ${live.length} active weeks`, `durante ${live.length} semanas de actividad`)}</div><div class="list small">${a.cells.slice(firstLive).map((c, j) => `<div><div class="split"><span>${L('w/c', 'sem.')} ${wl(d.weeks[firstLive + j])}</span><b>${eur(c.eur)} · ${dec(c.hours, 1)} h</b></div><div class="bar"><i data-w="${(c.eur / mx) * 100}"></i></div></div>`).join('')}</div>`;
       }
       const w = weeks[Number(key)], top = d.agents.map((a, i) => ({ a, c: w.cells[i] })).sort((x, y) => y.c.eur - x.c.eur).slice(0, 5), mx = Math.max(1, top[0]?.c.eur || 1);
       return `<h3>${L('Week of', 'Semana del')} ${wl(w.w)}</h3><div class="small"><b>${fig(w.tot)}</b></div><div class="small muted">${L('Top 5 agents that week', 'Los 5 agentes con más ahorro esa semana')}</div><div class="list small">${top.map((x) => `<div><div class="split"><span>${esc(agentLabel(x.a.id))}</span><b>${eur(x.c.eur)}</b></div><div class="bar"><i data-w="${(x.c.eur / mx) * 100}"></i></div></div>`).join('')}</div>`;
     };
     let view = null;
     return {
-      html: `${views3d('savings')}<div class="split"><div><div class="eyebrow">${L('Impact in 3D', 'Impacto en 3D')}</div><h1>${dec(all.h, 0)} h ${L('saved, worth', 'ahorradas, que valen')} ${eur(all.e)}, ${L('in 6 weeks', 'en 6 semanas')}</h1></div>
+      html: `${views3d('savings')}<div class="split"><div><div class="eyebrow">${L('Impact in 3D', 'Impacto en 3D')}</div><h1>${dec(all.h, 0)} h ${L('saved, worth', 'ahorradas, que valen')} ${eur(all.e)}, ${L(`over ${live.length} active weeks`, `durante ${live.length} semanas de actividad`)}</h1></div>
         <div class="row">${seg([['agents', L('By agent', 'Por agente')], ['weeks', L('By week', 'Por semana')]], by, 'by')}${seg([['eur', L('Money', 'Dinero')], ['hours', L('Hours', 'Horas')]], mode, 'mode')}${ctrl3d()}</div></div>
         <div class="kpis"><div class="kpi num"><div class="tiny muted">${L('Value saved', 'Valor ahorrado')}</div><div class="v">${eur(all.e)}</div></div><div class="kpi num"><div class="tiny muted">${L('Hours saved', 'Horas ahorradas')}</div><div class="v">${dec(all.h, 0)} h</div></div><div class="kpi num"><div class="tiny muted">${L('Per week', 'Por semana')}</div><div class="v">${eur(all.e / Math.max(1, live.length))}</div></div><div class="kpi num"><div class="tiny muted">${L('Full-time weeks', 'Semanas a jornada completa')}</div><div class="v">${dec(all.h / 40, 1)}</div></div></div>
         <div class="officeWrap"><canvas id="scene" class="scene3d" tabindex="0" aria-label="${L('3D towers of time and money saved', 'Torres 3D de tiempo y dinero ahorrados')}"></canvas>
-          <aside class="card officePanel" id="scenePanel"><div id="selInfo">${detail(null)}</div>${by === 'agents' ? `<div class="tiny muted">${L('Back row: the 7 agents saving the most. Front row: the other 7.', 'Fila trasera: los 7 agentes que más ahorran. Fila delantera: los otros 7.')}</div>` : ''}<div class="tiny muted">${L('Height shows', 'La altura muestra')} ${mode === 'eur' ? L('the value of the time saved, at the hourly cost of the role each agent covers.', 'el valor del tiempo ahorrado, al coste por hora del puesto que cubre cada agente.') : L('hours saved.', 'las horas ahorradas.')}</div><a class="btn line small" href="#/impact">${L('See the full ledger', 'Ver el registro completo')}</a></aside></div>`,
+          <aside class="card officePanel" id="scenePanel"><label class="field">${by === 'agents' ? L('Inspect an agent', 'Explorar un agente') : L('Inspect a week', 'Explorar una semana')}<select data-savings-picker><option value="">${L('Overview', 'Vista general')}</option>${build().items.map(item => `<option value="${esc(item.id)}">${esc(item.label)} · ${esc(item.sub)}</option>`).join('')}</select></label><div id="selInfo" aria-live="polite">${detail(null)}</div>${by === 'agents' ? `<div class="tiny muted">${L('The agents with the highest totals are in the back row.', 'Los agentes con los totales más altos están en la fila trasera.')}</div>` : ''}<div class="tiny muted">${L('Height shows', 'La altura muestra')} ${mode === 'eur' ? L('the value of the time saved, at the hourly cost of the role each agent covers.', 'el valor del tiempo ahorrado, al coste por hora del puesto que cubre cada agente.') : L('hours saved.', 'las horas ahorradas.')}</div><a class="btn line small" href="#/impact">${L('See the full ledger', 'Ver el registro completo')}</a></aside></div>`,
       after: (root) => {
+        const picker = root.querySelector('[data-savings-picker]');
+        const show = id => {
+          picker.value = id || '';
+          const info = root.querySelector('#selInfo');
+          info.innerHTML = detail(id);
+          applyBars(info);
+        };
         view = mountScene(root.querySelector('#scene'), build, { span: by === 'agents' ? 44 : 34, startAngle: -0.6, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
-          onSelect: (h) => { const el = root.querySelector('#selInfo'); el.innerHTML = detail(h ? h.id : null); applyBars(el); } });
+          onSelect: hit => show(hit?.id || null) });
+        picker.addEventListener('change', () => {
+          const id = picker.value || null;
+          view.select(id);
+          show(id);
+        });
       },
       destroy: () => view && view.destroy(),
       acts: { mode: (el) => { st.savMode = el.dataset.v; ctx.rerender(); }, by: (el) => { st.savBy = el.dataset.v; ctx.rerender(); }, rot: (el) => view && view.rotate(Number(el.dataset.v)), zoom: (el) => view && view.zoomBy(Number(el.dataset.v)), reset: () => view && view.reset() }

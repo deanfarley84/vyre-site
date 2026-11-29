@@ -23,7 +23,9 @@ export function mountScene(canvas, build, { onSelect, reducedMotion = false, spa
   const t0 = performance.now();
 
   const rot = (x, y) => { const c = Math.cos(angle), s = Math.sin(angle); return [x * c - y * s, x * s + y * c]; };
-  const k = () => Math.min(W / span, H / (span * 0.62)) * zoom;
+  // The diagonal is the greatest footprint during rotation. Reserve a margin on every side.
+  const sceneWidth = () => Math.max(span, model.floor ? Math.hypot(model.floor.w, model.floor.d) * Math.SQRT2 * 0.866 : 0);
+  const k = () => Math.min(Math.max(1, W - 28) / sceneWidth(), Math.max(1, H - 52) / (span * 0.72)) * zoom;
   const P = (x, y, z = 0) => { const [rx, ry] = rot(x, y), s = k(); return [W / 2 + panX + (rx - ry) * 0.866 * s, H / 2 + panY + (rx + ry) * 0.5 * s - z * s]; };
   const depth = (x, y) => { const [rx, ry] = rot(x, y); return rx + ry; };
 
@@ -32,6 +34,8 @@ export function mountScene(canvas, build, { onSelect, reducedMotion = false, spa
     if (fill) { ctx.fillStyle = fill; ctx.fill(); }
     if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
   }
+
+  let labels = [], visibleLabels = [];
 
   function drawBox(it) {
     const h = Math.max(0.02, it.h * grow), z0 = it.z0 || 0;
@@ -56,7 +60,7 @@ export function mountScene(canvas, build, { onSelect, reducedMotion = false, spa
     }
     const [lx, ly] = P(it.x, it.y, z0 + h);
     it._hit = [lx, ly + (h * k()) / 2, Math.max(16, (Math.max(it.w, it.d) * k()) / 1.6)];
-    label(it, lx, ly);
+    labels.push({ it, x: lx, y: ly });
   }
 
   function drawDisc(it) {
@@ -70,20 +74,34 @@ export function mountScene(canvas, build, { onSelect, reducedMotion = false, spa
     ctx.beginPath(); ctx.ellipse(tx, ty, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     if (it.glow) { ctx.fillStyle = it.glow; ctx.beginPath(); ctx.arc(tx + rx * 0.7, ty - ry * 0.7, 4, 0, Math.PI * 2); ctx.fill(); }
     it._hit = [tx, ty, Math.max(16, rx)];
-    label(it, tx, ty);
+    labels.push({ it, x: tx, y: ty });
   }
 
   function label(it, x, y) {
     if (!it.label) return;
     const show = it.always || hover === it.id || selected === it.id || (!hoverLabels && zoom > 1.3);
     if (!show) return;
-    ctx.font = '600 12px Inter, system-ui, sans-serif'; ctx.textAlign = 'center';
-    const w = Math.max(ctx.measureText(it.label).width, it.sub ? ctx.measureText(it.sub).width * 0.9 : 0) + 12;
-    const hgt = it.sub ? 32 : 18, yy = y - 10 - hgt;
-    ctx.fillStyle = 'rgba(255,254,248,.93)'; ctx.strokeStyle = C3.line; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, yy, w, hgt, 6) : ctx.rect(x - w / 2, yy, w, hgt); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = C3.ink; ctx.fillText(it.label, x, yy + 13);
-    if (it.sub) { ctx.font = '11px Inter, system-ui, sans-serif'; ctx.fillStyle = C3.mid; ctx.fillText(it.sub, x, yy + 27); }
+    if (x < 0 || x > W || y < 0 || y > H) return;
+    const active = it.id === selected || it.id === hover;
+    const compact = W < 600 && !active;
+    const title = compact ? it.label.split(' · ')[0] : it.label;
+    const sub = compact ? '' : it.sub;
+    ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'center';
+    const w = Math.min(W - 8, Math.max(ctx.measureText(title).width, sub ? ctx.measureText(sub).width : 0) + 12);
+    const h = sub ? 32 : 20;
+    const left = Math.max(4, Math.min(W - 4 - w, x - w / 2)), centre = left + w / 2;
+    let top = Math.max(4, Math.min(H - 4 - h, y - 7 - h));
+    const overlaps = () => visibleLabels.some((r) => left < r.x + r.w + 3 && left + w > r.x - 3 && top < r.y + r.h + 3 && top + h > r.y - 3);
+    while (overlaps() && top > 4 && y - top < h + 55) top -= 5;
+    if (top < 4 || overlaps()) return;
+    visibleLabels.push({ it, x: left, y: top, w, h });
+    if (y - top > h + 9) {
+      ctx.strokeStyle = C3.mid; ctx.beginPath(); ctx.moveTo(centre, top + h); ctx.lineTo(x, y); ctx.stroke();
+    }
+    ctx.fillStyle = active ? C3.green : 'rgba(255,254,248,.95)'; ctx.strokeStyle = C3.line; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(left, top, w, h, 6) : ctx.rect(left, top, w, h); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = active ? C3.card : C3.ink; ctx.fillText(title, centre, top + 14, w - 8);
+    if (sub) { ctx.font = '12px system-ui, sans-serif'; ctx.fillText(sub, centre, top + 27, w - 8); }
   }
 
   function drawLink(l, tNow) {
@@ -107,6 +125,7 @@ export function mountScene(canvas, build, { onSelect, reducedMotion = false, spa
       for (let x = -f.w / 2; x <= f.w / 2 + 0.01; x += f.grid) { const [a, b] = [P(x, -f.d / 2), P(x, f.d / 2)]; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); }
       for (let y = -f.d / 2; y <= f.d / 2 + 0.01; y += f.grid) { const [a, b] = [P(-f.w / 2, y), P(f.w / 2, y)]; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); }
     }
+    if (W < 600) return;
     for (const t of f.texts || []) {
       const [x, y] = P(t.x, t.y, 0);
       ctx.font = t.bold ? '700 12px Inter, system-ui, sans-serif' : '11px Inter, system-ui, sans-serif'; ctx.fillStyle = t.color || C3.mid; ctx.textAlign = t.align || 'center'; ctx.fillText(t.text, x, y);
@@ -120,7 +139,10 @@ export function mountScene(canvas, build, { onSelect, reducedMotion = false, spa
     const tNow = now - t0;
     drawFloor();
     (model.links || []).forEach((l) => drawLink(l, tNow));
+    labels = []; visibleLabels = [];
     [...model.items].sort((p, q) => depth(p.x, p.y) - depth(q.x, q.y)).forEach((it) => (it.kind === 'disc' ? drawDisc(it) : drawBox(it)));
+    const active = ({ it }) => it.id === selected || it.id === hover;
+    labels.sort((a, b) => Number(active(b)) - Number(active(a))).forEach(({ it, x, y }) => label(it, x, y));
     if (!reducedMotion || grow < 1 || Math.abs(targetAngle - angle) > 0.001) raf = requestAnimationFrame(frame);
   }
   const kick = () => { if (reducedMotion) requestAnimationFrame(frame); };
@@ -128,6 +150,8 @@ export function mountScene(canvas, build, { onSelect, reducedMotion = false, spa
   function resize() { const r = canvas.getBoundingClientRect(); dpr = window.devicePixelRatio || 1; W = r.width; H = r.height; canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); kick(); }
 
   const pick = (mx, my) => {
+    const hitLabel = visibleLabels.find((r) => mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h);
+    if (hitLabel) return hitLabel.it;
     let best = null, bd = 1e9;
     for (const it of model.items) { if (!it._hit || it.pick === false) continue; const d = Math.hypot(mx - it._hit[0], my - it._hit[1]); if (d < it._hit[2] && d < bd) { best = it; bd = d; } }
     return best;
@@ -153,6 +177,7 @@ export function mountScene(canvas, build, { onSelect, reducedMotion = false, spa
     e.preventDefault(); kick();
   };
   canvas.addEventListener('pointerdown', onDown); canvas.addEventListener('pointermove', onMove); canvas.addEventListener('pointerup', onUp);
+  canvas.addEventListener('pointercancel', () => { drag = null; });
   canvas.addEventListener('wheel', onWheel, { passive: false }); canvas.addEventListener('keydown', onKey); canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   const ro = new ResizeObserver(resize); ro.observe(canvas);
   resize(); raf = requestAnimationFrame(frame);

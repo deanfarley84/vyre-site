@@ -5,16 +5,45 @@ const role = () => (realRole() === 'manager' ? 'owner' : realRole());
 const log = JSON.parse(sessionStorage.getItem('demoChat') || '[]');
 const strip = (u) => { const [p, q] = u.split('?'); if (!q) return p; const s = new URLSearchParams(q); s.delete('lang'); const r = s.toString(); return r ? p + '?' + r : p; };
 const DEMO = (en, es) => (localStorage.getItem('lang') === 'es' ? es : en);
+// Keep simulated decisions within this tab and apply them only to rows visible to the selected role.
+const decisions = JSON.parse(sessionStorage.getItem('demoDecisions') || '{}');
+const lists = ['/api/approvals', '/api/escalations', '/api/my/drafts'];
+function rowsFor(path) {
+  return (SNAP[role() + ' ' + path] || []).map(row => ({ ...row, ...decisions[path + '/' + row.id] }));
+}
+
+function simulateDecision(path, body) {
+  const match = path.match(/^(\/api\/(?:approvals|escalations|my\/drafts))\/([^/]+)\/(decide|resolve|delegate|approve|decline|edit|flag)$/);
+  if (!match) return null;
+  const [, list, id, action] = match;
+  const row = rowsFor(list).find(item => item.id === id);
+  const unavailable = () => new Error(DEMO('This action is unavailable for this item.', 'Esta acción no está disponible para este elemento.'));
+  if (!row) throw unavailable();
+  let patch;
+  if (list === '/api/approvals' && action === 'decide') {
+    const ownerOnly = ['module', 'upgrade', 'billing', 'connection'].includes(row.kind);
+    if (realRole() === 'staff' || (ownerOnly && realRole() !== 'owner') || row.status !== 'pending' || !['approved', 'declined'].includes(body.decision)) throw unavailable();
+    const user = SNAP[realRole() + ' /api/me'].user;
+    patch = { status: body.decision, decided_by: user.id, decided_by_name: user.name, decided_at: new Date().toISOString() };
+  } else if (list === '/api/escalations' && ['resolve', 'delegate'].includes(action) && row.status === 'open') {
+    patch = { status: action === 'resolve' ? 'resolved' : 'delegated' };
+  } else if (list === '/api/my/drafts' && row.status === 'pending') {
+    const status = { approve: 'approved', decline: 'declined', edit: 'edited', flag: 'flagged' }[action];
+    if (!status) throw unavailable();
+    patch = action === 'edit' ? { status, body: String(body.body) } : { status };
+  } else throw unavailable();
+  decisions[list + '/' + id] = patch;
+  sessionStorage.setItem('demoDecisions', JSON.stringify(decisions));
+  return { ...row, ...patch };
+}
 export async function api(path, { method = 'GET', body } = {}) {
-  await new Promise((r) => setTimeout(r, 120));
-  if (path === '/api/auth/login') {
-    const r = /javier/i.test(body.email) ? 'staff' : /pablo/i.test(body.email) ? 'manager' : 'owner';
-    if (body.portal && body.portal !== (r === 'staff' ? 'staff' : 'management')) throw Object.assign(new Error(r === 'staff' ? DEMO('This is a staff account. Use the staff sign-in.', 'Esta es una cuenta del equipo. Usa el acceso del equipo.') : DEMO('This is a management account. Use the management sign-in.', 'Esta es una cuenta de dirección. Usa el acceso de dirección.')), { status: 403, portal: r === 'staff' ? 'staff' : 'management' });
-    sessionStorage.setItem('demoRole', r); return { user: SNAP[(r === 'manager' ? 'manager' : r) + ' /api/me'].user };
-  }
-  if (path === '/api/auth/logout') { sessionStorage.removeItem('demoRole'); return { ok: true }; }
   if (!role()) throw Object.assign(new Error('Sign in first.'), { status: 401 });
+  if (method === 'POST') {
+    const updated = simulateDecision(path, body || {});
+    if (updated) return updated;
+  }
   if (method === 'GET') {
+    if (lists.includes(path)) return rowsFor(path);
     if (realRole() === 'manager' && path === '/api/me') return SNAP['manager /api/me'];
     if (realRole() === 'manager' && ['finance', 'pricing', 'modules', 'integrations', 'connectors', 'start', 'audit'].some((k) => path.startsWith('/api/' + k))) throw Object.assign(new Error(DEMO('You don’t have access to this.', 'No tienes acceso a esto.')), { status: 403 });
     if (path === '/api/chat') return [...SNAP[role() + ' /api/chat'], ...log];

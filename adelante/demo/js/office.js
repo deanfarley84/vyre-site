@@ -52,7 +52,7 @@ export function mountOffice(canvas, data, { lang = 'en', onSelect, reducedMotion
 
   // ---------- projection ----------
   const rot = (x, y) => { const c = Math.cos(angle), s = Math.sin(angle); return [x * c - y * s, x * s + y * c]; };
-  const scale = () => Math.min(W / 60, H / 37) * zoom;
+  const scale = () => Math.min((W - 20) / 74, (H - 32) / 44) * zoom;
   function P(x, y, z = 0) {
     const [rx, ry] = rot(x, y), k = scale();
     return [W / 2 + panX + (rx - ry) * 0.866 * k, H / 2 + panY + (rx + ry) * 0.5 * k - z * k];
@@ -140,6 +140,7 @@ export function mountOffice(canvas, data, { lang = 'en', onSelect, reducedMotion
       });
       // Room sign, in screen space so it always reads.
       items.push({ dep: 1e6 - 10, draw: () => {
+        if (W < 600) return;
         const [sx, sy] = P(r.x + r.w / 2, r.y + r.d - 0.7, 0.05);
         const name = lang === 'es' ? D.rooms.find((x) => x.id === r.id).es : D.rooms.find((x) => x.id === r.id).en;
         const agents = D.agents.filter((a) => a.area === r.id);
@@ -200,6 +201,7 @@ export function mountOffice(canvas, data, { lang = 'en', onSelect, reducedMotion
         }
         // Name tag with job title: collected here, placed without overlaps after the scene is drawn.
         if (zoom > 0.7 || hover === a.id || selected === a.id) tags.push({ a, hx, hy: hy - 0.46 * k - 7 });
+        a.desk = P(a.x, a.y - 1.05, 0.8);
         a._hit = [hx, (hy + by) / 2, Math.max(14, 0.9 * k)];
       } });
     }
@@ -219,7 +221,7 @@ export function mountOffice(canvas, data, { lang = 'en', onSelect, reducedMotion
         box(s.x - 1.1, s.y - 1.1, 2.2, 2.2, h, s.site ? '#DDE6EE' : '#F2F4EC');
         const [tx, ty] = P(s.x, s.y, h + 0.6);
         ctx.fillStyle = col; ctx.beginPath(); ctx.arc(tx, ty, 4.5, 0, Math.PI * 2); ctx.fill();
-        ctx.font = '600 11px "Instrument Sans", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = C.ink; ctx.fillText(s.name, tx, ty - 11);
+        ctx.font = '600 11px "Instrument Sans", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = C.ink; if (W >= 600 || selected === s.id) ctx.fillText(s.name, Math.max(42, Math.min(W - 42, tx)), ty - 11);
         s._hit = [tx, ty, 22];
       } });
     }
@@ -255,27 +257,32 @@ export function mountOffice(canvas, data, { lang = 'en', onSelect, reducedMotion
     }
   }
 
-  let tags = [];
+  let tags = [], visibleTags = [];
   // Name and job-title tags, nudged upwards until none overlap; a thin line joins a moved tag to its agent.
   function drawTags() {
-    const placed = [];
+    visibleTags = [];
+    const placed = visibleTags;
     const hit = (r) => placed.some((p) => r.x < p.x + p.w + 4 && r.x + r.w + 4 > p.x && r.y < p.y + p.h + 3 && r.y + r.h + 3 > p.y);
-    for (const t of tags.sort((p, q) => q.hy - p.hy)) {
-      const a = t.a, on = hover === a.id || selected === a.id, title = lang === 'es' ? a.titleEs : a.title;
+    const active = (t) => t.a.id === selected || t.a.id === hover;
+    for (const t of tags.sort((p, q) => Number(active(q)) - Number(active(p)) || q.hy - p.hy)) {
+      const a = t.a, on = hover === a.id || selected === a.id, title = W >= 600 || on ? (lang === 'es' ? a.titleEs : a.title) : '';
       ctx.font = '700 11px "Instrument Sans", sans-serif'; const nw = ctx.measureText(a.name).width;
       ctx.font = '500 10px "Instrument Sans", sans-serif'; const tw0 = title ? ctx.measureText(title).width : 0;
       const w = Math.max(nw, tw0) + 14, h = title ? 30 : 17;
-      const r = { x: t.hx - w / 2, y: t.hy - h, w, h };
-      let n = 0; while (hit(r) && n++ < 40) r.y -= 5;
+      if (t.hx < 0 || t.hx > W || t.hy < 0 || t.hy > H) continue;
+      const r = { id: a.id, x: Math.max(3, Math.min(W - w - 3, t.hx - w / 2)), y: Math.min(H - h - 3, t.hy - h), w, h };
+      while (hit(r) && r.y >= 3) r.y -= 5;
+      if (r.y < 3) continue;
+      const centre = r.x + w / 2;
       placed.push(r);
-      if (r.y < t.hy - h - 2) { ctx.strokeStyle = 'rgba(48,63,46,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(t.hx, r.y + h); ctx.lineTo(t.hx, t.hy); ctx.stroke(); }
+      if (r.y < t.hy - h - 2) { ctx.strokeStyle = 'rgba(48,63,46,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(centre, r.y + h); ctx.lineTo(t.hx, t.hy); ctx.stroke(); }
       ctx.fillStyle = on ? C.green : 'rgba(255,254,248,.96)';
       ctx.shadowColor = 'rgba(48,63,46,.18)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
       roundRect(r.x, r.y, w, h, [9, 3, 9, 3]); ctx.fill();
       ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillStyle = on ? C.card : C.ink; ctx.font = '700 11px "Instrument Sans", sans-serif'; ctx.fillText(a.name, t.hx, r.y + 9);
-      if (title) { ctx.fillStyle = on ? C.leaf : C.mid; ctx.font = '500 10px "Instrument Sans", sans-serif'; ctx.fillText(title, t.hx, r.y + 22); }
+      ctx.fillStyle = on ? C.card : C.ink; ctx.font = '700 11px "Instrument Sans", sans-serif'; ctx.fillText(a.name, centre, r.y + 9);
+      if (title) { ctx.fillStyle = on ? C.leaf : C.mid; ctx.font = '500 10px "Instrument Sans", sans-serif'; ctx.fillText(title, centre, r.y + 22); }
     }
   }
 
@@ -302,7 +309,12 @@ export function mountOffice(canvas, data, { lang = 'en', onSelect, reducedMotion
 
   // ---------- interaction ----------
   const pick = (mx, my) => {
-    const hits = [...Object.values(world.agents).map((a) => ({ type: 'agent', id: a.id, h: a._hit })), ...world.systems.map((s) => ({ type: 'system', id: s.id, h: s._hit }))].filter((x) => x.h);
+    const tag = visibleTags.find((r) => mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h);
+    if (tag) return { type: 'agent', id: tag.id };
+    const hits = [...Object.values(world.agents).flatMap((a) => [
+      { type: 'agent', id: a.id, h: a._hit },
+      { type: 'agent', id: a.id, h: a.desk && [...a.desk, Math.max(12, 1.25 * scale())] }
+    ]), ...world.systems.map((s) => ({ type: 'system', id: s.id, h: s._hit }))].filter((x) => x.h);
     let best = null, bd = 1e9;
     for (const x of hits) { const d = Math.hypot(mx - x.h[0], my - x.h[1]); if (d < x.h[2] && d < bd) { best = x; bd = d; } }
     return best;
@@ -328,7 +340,7 @@ export function mountOffice(canvas, data, { lang = 'en', onSelect, reducedMotion
     if (was && !was.moved) {
       const [mx, my] = pos(e);
       const h = pick(mx, my);
-      selected = h && h.type === 'agent' ? h.id : null;
+      selected = h ? h.id : null;
       onSelect && onSelect(h);
       if (reducedMotion) requestAnimationFrame(frame);
     }
@@ -343,6 +355,7 @@ export function mountOffice(canvas, data, { lang = 'en', onSelect, reducedMotion
     e.preventDefault(); if (reducedMotion) requestAnimationFrame(frame);
   };
   canvas.addEventListener('pointerdown', onDown); canvas.addEventListener('pointermove', onMove); canvas.addEventListener('pointerup', onUp);
+  canvas.addEventListener('pointercancel', () => { drag = null; });
   canvas.addEventListener('wheel', onWheel, { passive: false }); canvas.addEventListener('keydown', onKey);
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   const ro = new ResizeObserver(resize); ro.observe(canvas);
