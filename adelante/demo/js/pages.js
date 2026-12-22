@@ -407,7 +407,7 @@ export const pages = {
       : `<div class="msg agent ${m.kind}"><div class="mh">${who(m.agent_id)} <span class="pill ai">${t('aiBadge')}</span>${kindL[m.kind] ? `<span class="tiny muted">${kindL[m.kind]}</span>` : ''}</div>${esc(roleify(m.body))}${lastOfBatch.has(i) ? took(m.meta || {}) : ''}</div>`;
 
     // Org chart: Ada at the top, then one column per job area with its lead and team.
-    const AREAS = [['management', L('Management', 'Dirección')], ['service', L('Customer service', 'Atención al cliente')], ['sales', L('Sales', 'Ventas')], ['marketing', L('Marketing', 'Marketing')], ['finance', L('Finance', 'Finanzas')], ['operations', L('Operations', 'Operaciones')], ['people', L('People and HR', 'Personas y RR. HH.')], ['platform', L('Tech support', 'Soporte técnico')]];
+    const AREAS = [['management', L('Management', 'Dirección')], ['service', L('Customer service', 'Atención al cliente')], ['sales', L('Sales', 'Ventas')], ['marketing', L('Marketing', 'Marketing')], ['finance', L('Finance', 'Finanzas')], ['operations', L('Operations', 'Operaciones')], ['people', L('People and HR', 'Personas y RR. HH.')], ['platform', L('Platform', 'Plataforma')]];
     const node = (a, lead) => `<button class="onode ${lead ? 'lead' : ''} ${cur === a.id ? 'on' : ''}" data-act="agent" data-v="${a.id}" aria-pressed="${cur === a.id}"><b>${esc(a.name)}</b><span>${esc(title(a))}</span>${(() => { const r = i18n.lang === 'es' ? a.roleEs : a.role; return r && r.toLowerCase() !== title(a).toLowerCase() ? `<small>${L('Covers', 'Cubre')}: ${esc(r)}</small>` : ''; })()}</button>`;
     const ada = byId.ada;
     const cols = AREAS.map(([area, label]) => {
@@ -420,7 +420,7 @@ export const pages = {
     const selected = cur ? byId[cur] : null;
     return {
       html: `<div><div class="eyebrow">${t('ask')}</div><h1>${L('Ask any agent by name', 'Pregunta a cualquier agente por su nombre')}</h1></div>
-      <section class="card"><div class="split"><h2>${L('Your AI team', 'Tu equipo de IA')}</h2><span class="tiny muted">${L('Choose who to ask, or let Ada route it. Each agent covers the job shown under their name.', 'Elige a quién preguntar o deja que Ada lo derive. Cada agente cubre el puesto que aparece bajo su nombre.')}</span></div>
+      <section class="card"><div class="split"><h2>${L('Your AI team', 'Tu equipo de IA') + ' · ' + agents.length}</h2><span class="tiny muted">${L('Choose who to ask, or let Ada route it. Each agent covers the job shown under their name.', 'Elige a quién preguntar o deja que Ada lo derive. Cada agente cubre el puesto que aparece bajo su nombre.')}</span></div>
         <div class="org"><div class="otop"><button class="onode chief ${cur === '' ? 'on' : ''}" data-act="agent" data-v="" aria-pressed="${cur === ''}"><b>${i18n.Lraw('Let Ada route it', 'Que lo derive Ada')}</b><span>${esc(ada ? `${ada.name} · ${title(ada)}` : '')}</span><small>${L('Sends your request to the right agent', 'Envía tu petición al agente adecuado')}</small></button></div>
         <div class="ocols">${cols}</div></div></section>
       <section class="card"><div class="talkto small">${L('Talking to', 'Hablando con')}: <b>${selected ? `${esc(selected.name)}, ${esc(title(selected))}` : L('Ada, who routes it to the right agent', 'Ada, que lo deriva al agente adecuado')}</b></div>

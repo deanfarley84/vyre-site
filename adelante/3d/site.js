@@ -9,6 +9,14 @@ const ROLE = Object.fromEntries(DATA.office.agents.map((a) => [a.id, a.title]));
 const label = (id, name) => `${name || id} · ${ROLE[id] || ''}`;
 const eur = (v) => '€' + Math.round(v).toLocaleString('en-GB');
 const JOB = {
+  atlas: "Checks which approved emails have a send receipt and flags missing evidence.",
+  eva: "Spots blank recipients, incomplete replies and unfilled template fields.",
+  nora: "Finds leads that share an email address or phone number.",
+  hugo: "Surfaces overdue tasks and commitments due in the next 24 hours.",
+  alba: "Flags missing consent records and leads due for a retention review.",
+  max: "Tracks monthly AI usage and flags when estimated spend reaches your budget.",
+  elena: "Checks registered contract dates and calculates when notice is due.",
+  vera: "Finds repeated edits or rejections and suggests which templates to review.",
   ada: 'Writes your morning brief and keeps every agent on task.', mara: 'Turns sales, stock and finance into plain-English reports.', teo: 'Keeps the company brain up to date: prices, policies, know-how.',
   sol: 'Answers customer questions on WhatsApp, email and web, day and night.', luz: 'Takes bookings, confirms them and fills cancellations.', marco: 'Runs the pipeline and makes sure no deal goes quiet.',
   vega: 'Replies to new enquiries in minutes and books the next step.', nico: 'Drafts posts, reviews and campaigns for you to approve.', clara: 'Watches cash, margins and forecasts.',
