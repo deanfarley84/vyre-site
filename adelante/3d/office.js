@@ -35,7 +35,7 @@ export function mountOffice(canvas, data, { lang = 'en', onSelect, reducedMotion
       list.forEach((a, i) => {
         const perRow = Math.min(3, list.length), rowI = Math.floor(i / 3), colI = i % 3;
         const n = rowI === Math.floor((list.length - 1) / 3) ? list.length - rowI * 3 : perRow;
-        const fx = (colI + 1) / (n + 1), fy = list.length > 3 ? (rowI === 0 ? 0.38 : 0.72) : 0.55;
+        const fx = (colI + 1) / (n + 1), fy = list.length > 3 ? 0.55 + (rowI - (Math.ceil(list.length / 3) - 1) / 2) * 0.28 : 0.55;
         world.agents[a.id] = { ...a, x: room.x + fx * room.w, y: room.y + fy * room.d, room: room.id, seed: i * 1.7 + room.x, };
       });
     }
